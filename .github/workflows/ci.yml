@@ -1,0 +1,75 @@
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Unit and acceptance tests (any ResourceWarning fails the job)
+        run: |
+          python3 -I -W always::ResourceWarning -m unittest discover -s tests -v 2>&1 | tee unit.log
+          test "${PIPESTATUS[0]}" -eq 0
+          ! grep -q "ResourceWarning" unit.log
+      - name: Privacy scan (self-test, then tracked files)
+        run: |
+          python3 tests/privacy_scan.py --self-test
+          python3 tests/privacy_scan.py
+  secret-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: detect-secrets with default filters, checked against the reviewed baseline
+        run: |
+          pip install "detect-secrets==1.5.0"
+          python3 tests/credential_gate.py --self-test
+          python3 tests/credential_gate.py
+      - name: detect-secrets with all default filters disabled, checked against its own reviewed baseline
+        run: python3 tests/credential_gate.py --unfiltered
+  demos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    needs: tests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Demonstrations
+        run: python3 -I demo/run_demos.py "${{ runner.temp }}/demo-results"
+      - name: Compare with committed results
+        run: |
+          diff -u demo/results/results.json "${{ runner.temp }}/demo-results/results.json"
+          diff -u demo/results/summary.md "${{ runner.temp }}/demo-results/summary.md"
+      - name: Record versions and checksums
+        if: always()
+        run: |
+          cd "${{ runner.temp }}/demo-results"
+          { echo "runner image: ${ImageOS:-unknown} ${ImageVersion:-unknown}"; echo "python: $(python3 --version)"; echo "commit: ${GITHUB_SHA}"; echo "run: ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT}"; } > versions.txt
+          sha256sum *.json *.md versions.txt > SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: demo-results
+          path: ${{ runner.temp }}/demo-results

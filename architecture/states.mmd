@@ -1,0 +1,20 @@
+stateDiagram-v2
+    [*] --> RECEIVED
+    RECEIVED --> VALIDATED: valid strict input and pinned corpus
+    RECEIVED --> REJECTED: input or corpus invalid
+    VALIDATED --> DRAFTED: author returns a valid draft envelope
+    DRAFTED --> CONTENT_CHECKED: deterministic checks complete
+    CONTENT_CHECKED --> REVIEW_CHECKED: valid reviewer envelope
+    REVIEW_CHECKED --> DRAFTED: blocked, repair unused and available
+    REVIEW_CHECKED --> HOLD: blocked after repair or no repair
+    REVIEW_CHECKED --> RENDERED: all checks pass, render and readback pass
+    RENDERED --> PACKAGE_VERIFIED: verified package committed
+    RENDERED --> PARTIAL: verified report committed, addendum unknown
+    state "any working state" as ANY
+    ANY --> HOLD: allowance exhausted
+    ANY --> ERROR: adapter contract failure, exhausted retry, render or readback failure
+    PACKAGE_VERIFIED --> [*]
+    PARTIAL --> [*]
+    HOLD --> [*]
+    REJECTED --> [*]
+    ERROR --> [*]

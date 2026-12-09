@@ -1,0 +1,1185 @@
+{
+ "schema_version": 1,
+ "note": "Corrections to tests/oracle_expected.json made after the first implementation run. The oracle file itself is never edited. Each entry states the original expectation, the corrected one and why. Added rows have their expectation written here before their first run. Rows case-134 to case-162 were added for review findings F-01 and F-02 and the explicit case-056 export check; their expectations were written before the fix. Rows case-163 to case-186 were added for review finding F-03 (stored report and draft checked against a fresh verification); their expectations were written before the fix.",
+ "corrections": [
+  {
+   "id": "case-126",
+   "field": "reason",
+   "original": "INPUT_DEPTH",
+   "corrected": "INPUT_LIMIT",
+   "why": "The row's input is 200,000 bytes, above the 64 KiB case.json bound. Byte bounds are enforced before any parsing work, so the size check rejects it first. The depth rule itself is covered by case-133."
+  }
+ ],
+ "added": [
+  {
+   "id": "case-133",
+   "label": "IN_PROCESS",
+   "setup": {
+    "json_variant": "deep_nesting_30000"
+   },
+   "expect": {
+    "outcome": "REJECTED",
+    "reason": "INPUT_DEPTH",
+    "exit": 2,
+    "counters": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "case-134",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-transient2",
+    "checkpoint": "interrupt_tx_after_durable_transient"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "ADAPTER_TRANSIENT_EXHAUSTED",
+    "exit": 2,
+    "counters": [
+     2,
+     2,
+     0
+    ],
+    "checkpoint_retry_used": 1,
+    "checkpoint_attempts": [
+     "TRANSIENT"
+    ],
+    "resume_invocation_calls": 1,
+    "attempts": [
+     "TRANSIENT",
+     "TRANSIENT"
+    ]
+   }
+  },
+  {
+   "id": "case-135",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-transient2",
+    "checkpoint": "legacy_transient_retry_flag_0"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "ADAPTER_TRANSIENT_EXHAUSTED",
+    "exit": 2,
+    "counters": [
+     2,
+     2,
+     0
+    ],
+    "plain": [
+     "HOLD",
+     "INCOMPLETE_CHECKPOINT",
+     3
+    ],
+    "resume_invocation_calls": 1,
+    "attempts": [
+     "TRANSIENT",
+     "TRANSIENT"
+    ]
+   }
+  },
+  {
+   "id": "case-136",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "checkpoint": "legacy_contract_no_terminal"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "ADAPTER_CONTRACT",
+    "exit": 2,
+    "counters": [
+     1,
+     1,
+     0
+    ],
+    "plain": [
+     "HOLD",
+     "INCOMPLETE_CHECKPOINT",
+     3
+    ],
+    "resume_invocation_calls": 0,
+    "attempts": [
+     "CONTRACT"
+    ]
+   }
+  },
+  {
+   "id": "case-137",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "checkpoint": "legacy_guard_no_terminal"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "GUARD_DENIED",
+    "exit": 2,
+    "counters": [
+     1,
+     1,
+     0
+    ],
+    "plain": [
+     "HOLD",
+     "INCOMPLETE_CHECKPOINT",
+     3
+    ],
+    "resume_invocation_calls": 0,
+    "attempts": [
+     "GUARD"
+    ]
+   }
+  },
+  {
+   "id": "case-138",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-transient2",
+    "checkpoint": "legacy_exhausted_no_terminal"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "ADAPTER_TRANSIENT_EXHAUSTED",
+    "exit": 2,
+    "counters": [
+     2,
+     2,
+     0
+    ],
+    "plain": [
+     "HOLD",
+     "INCOMPLETE_CHECKPOINT",
+     3
+    ],
+    "resume_invocation_calls": 0,
+    "attempts": [
+     "TRANSIENT",
+     "TRANSIENT"
+    ]
+   }
+  },
+  {
+   "id": "case-139",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-malformed",
+    "checkpoint": "interrupt_tx_after_committed_failure"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "ADAPTER_CONTRACT",
+    "exit": 2,
+    "counters": [
+     1,
+     1,
+     0
+    ],
+    "interrupted": false,
+    "terminal_record": true,
+    "attempts": [
+     "CONTRACT"
+    ]
+   }
+  },
+  {
+   "id": "case-140",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-transient2",
+    "checkpoint": "interrupt_tx_after_committed_failure"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "ADAPTER_TRANSIENT_EXHAUSTED",
+    "exit": 2,
+    "counters": [
+     2,
+     2,
+     0
+    ],
+    "interrupted": false,
+    "terminal_record": true,
+    "attempts": [
+     "TRANSIENT",
+     "TRANSIENT"
+    ]
+   }
+  },
+  {
+   "id": "case-141",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "qa_combined"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-142",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "schema_version_999"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-143",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "schema_version_string"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-144",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "extra_field"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-145",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "missing_coverage"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-146",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "policy_unknown"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-147",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "policy_known_other_pin"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-148",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "digest_templates_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-149",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "renderer_r2"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-150",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "sources_sha_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-151",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "brief_hash_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-152",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "as_of_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-153",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "addendum_state_required"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-154",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "claim_basis_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-155",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "coverage_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-156",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "ir_hash_type"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-157",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "drop_report_txt"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-158",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "blob_over_limit"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-159",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "blob_text_type"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-160",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "row_count_65"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-161",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "manifest_tamper": "outcome_blob_over_limit"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-162",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "export_writer_explicit": "short_progress"
+   },
+   "expect": {
+    "outcome": "EXPORTED",
+    "reason": "EXPORTED",
+    "exit": 0,
+    "files": [
+     "manifest.json",
+     "report.json",
+     "report.txt"
+    ],
+    "bytes_equal_store": true,
+    "temp_left": false,
+    "package_outcome": "PACKAGE_VERIFIED",
+    "package_unchanged": true
+   }
+  },
+  {
+   "id": "case-163",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "qa_f03"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-164",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "block_status_contradicted"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-165",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "block_status_unknown_enum"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-166",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "block_extra_field"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-167",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "block_missing_reasons"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-168",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "block_reasons_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-169",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "block_type_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-170",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "block_id_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-171",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "block_removed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-172",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "counts_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-173",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "counts_extra_key"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-174",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "document_extra_key"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-175",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "coverage_report_and_manifest_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-176",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "repair_used_flipped"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-177",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "review_blocked_ids_nonempty"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-178",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "schema_version_true"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-179",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "counters_report_and_outcome_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-180",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "outcome_counters_type"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-181",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "ir_extra_top_key"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-182",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "ir_block_extra_field"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-183",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "ir_plan_digest_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-184",
+   "label": "INJECTED",
+   "setup": {
+    "scenario": "s-clean",
+    "report_tamper": "ir_block_text_changed"
+   },
+   "expect": {
+    "outcome": "ERROR",
+    "reason": "STORE_INTEGRITY",
+    "exit": 2,
+    "exportable": false,
+    "reuse": [
+     "ERROR",
+     "STORE_INTEGRITY",
+     0
+    ],
+    "export_dir_entries": [],
+    "store_rows_unchanged": true
+   }
+  },
+  {
+   "id": "case-185",
+   "label": "IN_PROCESS",
+   "setup": {
+    "scenario": "s-lock-repair",
+    "reuse_check": "repaired"
+   },
+   "expect": {
+    "outcome": "PACKAGE_VERIFIED",
+    "reason": "VERIFIED",
+    "exit": 0,
+    "repair_used": true,
+    "reuse": [
+     "PACKAGE_VERIFIED",
+     "VERIFIED",
+     0
+    ],
+    "inspect_exportable": true
+   }
+  },
+  {
+   "id": "case-186",
+   "label": "IN_PROCESS",
+   "setup": {
+    "scenario": "s-addendum",
+    "addendum_state": "REQUIRED",
+    "addendum_required": [
+     "f-h08"
+    ],
+    "reuse_check": "addendum"
+   },
+   "expect": {
+    "outcome": "PACKAGE_VERIFIED",
+    "reason": "VERIFIED",
+    "exit": 0,
+    "repair_used": false,
+    "reuse": [
+     "PACKAGE_VERIFIED",
+     "VERIFIED",
+     0
+    ],
+    "inspect_exportable": true
+   }
+  }
+ ]
+}

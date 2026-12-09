@@ -1,0 +1,15 @@
+flowchart TD
+  CASE[/"case directory<br/>case.json + pinned source files"/] --> L[strict loader<br/>bytes, ASCII, depth, schema]
+  L -- defect --> J[REJECTED<br/>no store write]
+  L --> PIN[pinned catalog<br/>corpus, policy, grammar, templates, scenarios]
+  PIN --> PL[plan + identity]
+  PL --> A[scripted author<br/>untrusted draft envelope]
+  A --> V[deterministic verifier<br/>status per block, coverage]
+  V --> R[scripted reviewer<br/>decision per block]
+  R -- blocked, repair available --> A
+  R -- blocked --> H[HOLD<br/>diagnostic record]
+  R -- all checks pass --> T[text renderer]
+  T --> RB[independent readback]
+  RB -- mismatch --> E[ERROR]
+  RB --> DB[(SQLite store<br/>immutable package rows)]
+  DB --> X[local export<br/>new directory under exports/]
