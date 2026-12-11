@@ -1,5 +1,7 @@
 # Evidence-Grounded Document Pipeline (synthetic catalog)
 
+[![ci](https://github.com/wsrtoha/evidence-grounded-document-pipeline/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wsrtoha/evidence-grounded-document-pipeline/actions/workflows/ci.yml?query=branch%3Amain)
+
 An offline pipeline that turns a structured brief into short plain-text documents whose every factual sentence is checked against a pinned synthetic fact catalog. The example is a fictional community seed library: a REPORT (inventory bulletin) and an optional ADDENDUM (catalog addendum).
 
 A scripted author proposes a draft and a scripted reviewer comments on it. Both are simulated, and their output is treated as untrusted. The pipeline parses every factual sentence with a small closed grammar and compares it with the fact it cites. It allows one repair, renders the text, reads the bytes back independently and stores the result in SQLite. A package is exportable only when every check passes.
@@ -7,6 +9,25 @@ A scripted author proposes a draft and a scripted reviewer comments on it. Both 
 It runs on the Python 3.11+ standard library on Linux. No network, no live models, no external services.
 
 > **Scope and maturity.** This is a reference implementation on invented data. "Verified" here means one thing only: each sentence matches an eligible fact in the pinned synthetic catalog. It says nothing about truth, accuracy or real-world records, and it does not prevent model hallucination in general. `PACKAGE_VERIFIED` is a technical status of a local package. It is not an approval, a sign-off or a clearance, and export is only a local file copy.
+
+## Example in action
+
+The demonstrations run the scripted author and reviewer against the built-in synthetic catalog and record where each case ends. They run offline:
+
+```
+python3 demo/run_demos.py /tmp/egdp-demo
+```
+
+Excerpt (rows verified-report, contradicted-count-on-required-fact, malformed-author-output, partial-not-exportable) from the committed [`demo/results/summary.md`](demo/results/summary.md):
+
+| Demo | Expected | Actual | Calls (reserved/attempted/completed) | Check |
+|---|---|---|---|---|
+| verified-report | PACKAGE_VERIFIED / VERIFIED | PACKAGE_VERIFIED / VERIFIED | 2/2/2 | PASS |
+| contradicted-count-on-required-fact | HOLD / COVERAGE_GAP | HOLD / COVERAGE_GAP | 2/2/2 | PASS |
+| malformed-author-output | ERROR / ADAPTER_CONTRACT | ERROR / ADAPTER_CONTRACT | 1/1/0 | PASS |
+| partial-not-exportable | ERROR / NOT_EXPORTABLE | ERROR / NOT_EXPORTABLE | - | PASS |
+
+Full run: 15 of 15 checks PASS. PACKAGE_VERIFIED means verified against the synthetic catalog, nothing more.
 
 ## Architecture
 
